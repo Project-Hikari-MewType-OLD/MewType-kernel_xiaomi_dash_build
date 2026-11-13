@@ -1,14 +1,17 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <manifest>
-  <remote name="github" fetch="ssh://git@github.com" />
+  <remote name="github" fetch="https://github.com/" />
   <remote name="aosp" fetch="https://android.googlesource.com" />
   <default sync-j="8" remote="aosp" revision="main-kernel-build-2024" />
   <!-- Dash sources and the workspace entry point. -->
-  <project name="Content-Creation-Club/android_kernel_xiaomi_dash" path="kernel/xiaomi/dash/kernel-6.6" remote="github" revision="dash-w-oss" />
-  <project name="Content-Creation-Club/android_kernel_xiaomi_dash_device_modules" path="kernel/xiaomi/dash/kernel_device_modules-6.6" remote="github" revision="dash-w-oss" />
+  <project name="Project-Hikari-MewType/MewType-device_xiaomi_dash-kernel" path="kernel/xiaomi/dash/stock" remote="github" revision="lineage-24.0" />
+  <project name="Project-Hikari-MewType/MewType-kernel_xiaomi_dash" path="kernel/xiaomi/dash/kernel-6.6" remote="github" revision="dash-w-oss" />
+  <project name="Project-Hikari-MewType/MewType-kernel_device_modules-6.6" path="kernel/xiaomi/dash/kernel_device_modules-6.6" remote="github" revision="dash-w-oss" />
   <project name="Content-Creation-Club/android_kernel_xiaomi_dash_mtk_modules" path="kernel/xiaomi/dash/vendor/mediatek/kernel_modules" remote="github" revision="dash-w-oss" />
-  <project name="Content-Creation-Club/android_kernel_xiaomi_dash_build" path="kernel/xiaomi/dash/build" remote="github" revision="dash-w-oss">
+  <project name="Project-Hikari-MewType/MewType-kernel_xiaomi_dash_build" path="kernel/xiaomi/dash/build" remote="github" revision="dash-w-oss">
     <linkfile src="build.sh" dest="kernel/xiaomi/dash/build.sh" />
+    <linkfile src="build-dtb.sh" dest="kernel/xiaomi/dash/build-dtb.sh" />
+    <linkfile src="sync-stock.sh" dest="kernel/xiaomi/dash/sync-stock.sh" />
   </project>
   <project name="Content-Creation-Club/android_kernel_xiaomi_dash_bazel_mgk_rules" path="kernel/xiaomi/dash/build/bazel_mgk_rules" remote="github" revision="lineage-23.2">
     <linkfile src="kleaf/bazel.WORKSPACE" dest="kernel/xiaomi/dash/WORKSPACE" />
