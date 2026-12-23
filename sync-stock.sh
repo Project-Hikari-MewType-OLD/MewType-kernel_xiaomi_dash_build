@@ -5,9 +5,10 @@
 #
 #   modules   : bazel-bin/kernel_device_modules-6.6/mgk_64_k66_modules.user
 #   Image.lz4 : bazel-bin/kernel_device_modules-6.6/mgk_64_k66_kernel_aarch64.user
-#   dtb       : out/dtb/dash.dtb -> stock/dtb/01_dtbdump_MT6991.dtb
+#   dtb       : out/dist/mt6991.dtb -> stock/dtb/01_dtbdump_MT6991.dtb
+#   dtbo.img  : out/dist/dtbo.img -> stock/dtbo.img
 #
-# The number of the files and their names in stock do not change. Every
+# The number of the files and their names in stock/modules/ do not change. Every
 # module of stock/modules/ is overwritten with the module of the build that
 # carries the same name, no file is added and no file is removed. A module
 # of stock that the build does not produce is left alone and reported.
@@ -19,9 +20,8 @@
 #   vendor_dlkm    the platform modules, mgk_64_k66_modules.user (extra/)
 #   vendor_ramdisk the platform modules and the customer modules
 #
-# Run build.sh before it, it builds the modules and the kernel image.
-# The device tree is built by build-dtb.sh, this script runs it when the
-# tree is not there yet.
+# Run build.sh before it, it builds the modules and the kernel image. The
+# device tree and the dtbo image come from the build results in out/dist/.
 #
 # Usage: sync-stock.sh [--dry-run]
 
@@ -49,7 +49,8 @@ MGK="$BAZEL/mgk_64_k66_modules.user"
 CUST="$BAZEL/mgk_64_k66_customer_modules_install.user"
 GKI="$BAZEL/mgk_64_k66_kernel_aarch64.user"
 GKI_ALT="$BAZEL/mgk_64_k66.user"
-DTB="$TREE/out/dtb/dash.dtb"
+DTB="$TREE/out/dist/mt6991.dtb"
+DTBO="$TREE/out/dist/dtbo.img"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 note() { echo "   $*"; }
@@ -172,22 +173,35 @@ fi
 # ---------------------------------------------------------------------------
 # The device tree
 #
-# The LK header wrapped tree of build-dtb.sh, the name of the stock one
+# The tree the kernel build emits in out/dist/, the name of the stock one
 # stays.
 # ---------------------------------------------------------------------------
 echo
 echo "== dtb =="
-if [[ ! -f "$DTB" ]]; then
-    note "out/dtb/dash.dtb belum ada, build-dtb.sh dijalankan"
-    "$TREE/build-dtb.sh"
-fi
-[[ -f "$DTB" ]] || die "no device tree: $DTB"
+[[ -f "$DTB" ]] || die "no device tree: $DTB (run build.sh first)"
 DTB_DST="$STOCK/dtb/01_dtbdump_MT6991.dtb"
 if cmp -s -- "$DTB" "$DTB_DST"; then
     note "sama, $DTB"
 else
     [[ "$DRY_RUN" == "0" ]] && cp -- "$DTB" "$DTB_DST"
     note "diperbarui <- $DTB ($(stat -c %s "$DTB") byte)"
+fi
+
+# ---------------------------------------------------------------------------
+# The dtbo image
+#
+# The raw overlay image the kernel build emits in out/dist/, the name of
+# the stock one stays.
+# ---------------------------------------------------------------------------
+echo
+echo "== dtbo.img =="
+[[ -f "$DTBO" ]] || die "no dtbo image: $DTBO (run build.sh first)"
+DTBO_DST="$STOCK/dtbo.img"
+if cmp -s -- "$DTBO" "$DTBO_DST"; then
+    note "sama, $DTBO"
+else
+    [[ "$DRY_RUN" == "0" ]] && cp -- "$DTBO" "$DTBO_DST"
+    note "diperbarui <- $DTBO ($(stat -c %s "$DTBO") byte)"
 fi
 
 # ---------------------------------------------------------------------------
